@@ -34,7 +34,7 @@ if (email != null && newPassword != null) {
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Reset Password - VAIBHAV UNIVERSITY</title>
+    <title>Reset Password - Education UNIVERSITY</title>
 
     <style>
         body {
@@ -123,7 +123,7 @@ if (email != null && newPassword != null) {
 
 <header>
     <nav>
-        <a href="#" class="logo">VAIBHAV UNIVERSITY</a>
+        <a href="#" class="logo">Education UNIVERSITY</a>
         <div class="nav-links">
             <a href="index.html">Home</a>
             <a href="about.html">About</a>
