@@ -22,48 +22,63 @@ public class CourseProcessServlet extends HttpServlet {
         String studentId = request.getParameter("student_id");
         String course = request.getParameter("s_course");
 
-        if (name == null || studentId == null || course == null) {
+        if (name == null || studentId == null || course == null ||
+            name.isEmpty() || studentId.isEmpty() || course.isEmpty()) {
+
             response.getWriter().println("Form data missing");
             return;
         }
 
+        Connection conn = null;
+        PreparedStatement ps = null;
+
         try {
-            // 🔹 JDBC DRIVER
+            // Load JDBC Driver
             Class.forName("com.mysql.cj.jdbc.Driver");
 
-            // 🔹 Railway ENV VARS
+            // Railway ENV Variables
             String host = System.getenv("MYSQLHOST");
             String port = System.getenv("MYSQLPORT");
             String db   = System.getenv("MYSQLDATABASE");
             String user = System.getenv("MYSQLUSER");
             String pass = System.getenv("MYSQLPASSWORD");
 
-            // 🔹 JDBC URL
+            // Fallback if ENV not found
+            if (host == null || port == null || db == null || user == null || pass == null) {
+                host = "interchange.proxy.rlwy.net";
+                port = "10798";
+                db   = "railway";
+                user = "root";
+                pass = "UgKckuTTDEZMGSDmPHIkAOmKrMfUvzsA";
+            }
+
+            // JDBC URL
             String jdbcUrl =
-                "jdbc:mysql://" + host + ":" + port + "/" + db +
-                "?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC";
+                    "jdbc:mysql://" + host + ":" + port + "/" + db +
+                    "?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC";
 
-            // 🔹 CONNECTION
-            Connection conn = DriverManager.getConnection(jdbcUrl, user, pass);
+            // Create Connection
+            conn = DriverManager.getConnection(jdbcUrl, user, pass);
 
-            // 🔹 SQL
-            PreparedStatement ps = conn.prepareStatement(
-                "INSERT INTO COURSE(name, student_id, s_course) VALUES (?,?,?)"
+            // Insert Query
+            ps = conn.prepareStatement(
+                    "INSERT INTO COURSE(name, student_id, s_course) VALUES (?,?,?)"
             );
+
             ps.setString(1, name);
             ps.setString(2, studentId);
             ps.setString(3, course);
 
             ps.executeUpdate();
 
-            ps.close();
-            conn.close();
-
             response.sendRedirect("view.jsp");
 
         } catch (Exception e) {
             e.printStackTrace();
             response.getWriter().println("DB ERROR: " + e.getMessage());
+        } finally {
+            try { if (ps != null) ps.close(); } catch (Exception ignored) {}
+            try { if (conn != null) conn.close(); } catch (Exception ignored) {}
         }
     }
 }
