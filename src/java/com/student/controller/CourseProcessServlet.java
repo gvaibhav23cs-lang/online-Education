@@ -33,16 +33,17 @@ public class CourseProcessServlet extends HttpServlet {
         PreparedStatement ps = null;
 
         try {
+            // Load JDBC Driver
             Class.forName("com.mysql.cj.jdbc.Driver");
 
-            // ENV Variables
+            // Railway ENV Variables
             String host = System.getenv("MYSQLHOST");
             String port = System.getenv("MYSQLPORT");
             String db   = System.getenv("MYSQLDATABASE");
             String user = System.getenv("MYSQLUSER");
             String pass = System.getenv("MYSQLPASSWORD");
 
-            // Fallback (local testing)
+            // Fallback if ENV not found (for local testing)
             if (host == null || port == null || db == null || user == null || pass == null) {
                 host = "interchange.proxy.rlwy.net";
                 port = "10798";
@@ -51,13 +52,15 @@ public class CourseProcessServlet extends HttpServlet {
                 pass = "UgKckuTTDEZMGSDmPHIkAOmKrMfUvzsA";
             }
 
+            // JDBC URL
             String jdbcUrl =
                     "jdbc:mysql://" + host + ":" + port + "/" + db +
                     "?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC";
 
+            // Create Connection
             conn = DriverManager.getConnection(jdbcUrl, user, pass);
 
-            // 🔥 created_at automatically insert using NOW()
+            // Insert Query with created_at
             String sql = "INSERT INTO course (name, student_id, s_course, created_at) VALUES (?, ?, ?, NOW())";
 
             ps = conn.prepareStatement(sql);
