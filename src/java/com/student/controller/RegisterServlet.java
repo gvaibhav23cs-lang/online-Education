@@ -74,7 +74,7 @@ public class RegisterServlet extends HttpServlet {
             ps.executeUpdate();
 
             // ===== SUCCESS =====
-            response.sendRedirect("thanks.jsp");
+            response.sendRedirect("thanks.html");
 
         } catch (Exception e) {
             e.printStackTrace();
